@@ -1,4 +1,4 @@
-import { calculateBmiService } from "../services/bmiService.js";
+const calculateBmiService = require("../services/bmiService.js");
 import { bmiSchema } from "../schemas/bmiSchema.js";
 const calculateBmiController = (req, res) => {
   const bmiObject = bmiSchema.safeParse(req.body);

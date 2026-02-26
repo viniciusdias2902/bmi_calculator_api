@@ -16,4 +16,4 @@ const calculateBmiService = (weight, height) => {
   }
 };
 
-export { calculateBmiService };
+module.exports = calculateBmiService;
