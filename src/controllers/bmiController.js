@@ -13,4 +13,4 @@ const calculateBmiController = (req, res) => {
   return res.status(200).json({ bmi: calculateBmiService(weight, height) });
 };
 
-module.exports = { calculateBmiController };
+module.exports = calculateBmiController;
