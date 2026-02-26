@@ -1,4 +1,4 @@
-import { z } from "zod";
+const { z } = require("zod");
 
 const twoDecimalPlaces = (val) => Math.round(val * 100) / 100 === val;
 const decimalMessage = {
@@ -10,4 +10,4 @@ const bmiSchema = z.object({
   height: z.number().positive().refine(twoDecimalPlaces, decimalMessage),
 });
 
-export { bmiSchema };
+module.exports = { bmiSchema };

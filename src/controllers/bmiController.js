@@ -1,5 +1,5 @@
 const calculateBmiService = require("../services/bmiService.js");
-import { bmiSchema } from "../schemas/bmiSchema.js";
+const { bmiSchema } = require("../schemas/bmiSchema.js");
 const calculateBmiController = (req, res) => {
   const bmiObject = bmiSchema.safeParse(req.body);
   console.log(bmiObject);
@@ -13,4 +13,4 @@ const calculateBmiController = (req, res) => {
   return res.status(200).json({ bmi: calculateBmiService(weight, height) });
 };
 
-export { calculateBmiController };
+module.exports = { calculateBmiController };

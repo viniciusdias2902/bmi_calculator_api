@@ -1,5 +1,5 @@
-import express from "express";
-import { bmiRouter } from "./routes/bmiRoutes.js";
+const express = require("express");
+const { bmiRouter } = require("./routes/bmiRoutes.js");
 
 const app = express();
 const PORT = 5001;
