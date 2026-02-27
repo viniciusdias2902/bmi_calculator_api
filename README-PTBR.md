@@ -3,59 +3,137 @@
 [![Node.js](https://img.shields.io/badge/Node.js-18.x-green)](https://nodejs.org/)
 [![Express.js](https://img.shields.io/badge/Express.js-5.x-lightgrey)](https://expressjs.com/)
 [![Jest](https://img.shields.io/badge/Jest-30.x-red)](https://jestjs.io/)
+[![Zod](https://img.shields.io/badge/Zod-4.x-blue)](https://zod.dev/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow)](https://www.javascript.com/)
 
-Uma API REST que calcula o Indice de Massa Corporal (IMC) com base no peso e altura. Construida como meu primeiro projeto com Express.js, com foco em codigo limpo, separacao de responsabilidades e boas praticas do mercado.
+> Uma API REST para calcular o Indice de Massa Corporal -- intencionalmente over-engineered para estudar arquitetura de software, padroes de projeto e praticas profissionais de desenvolvimento.
+
+**[Read in English](./README.md)**
 
 ---
 
-## Sobre Este Projeto
+## Por Que Este Projeto Existe
 
-Este projeto representa meus primeiros passos no desenvolvimento backend com Express.js. Como estudante de Ciencia da Computacao, optei por construir uma API simples, mas com uma arquitetura solida, para demonstrar compreensao de conceitos fundamentais que escalam para aplicacoes maiores:
+Este foi meu primeiro projeto com Express.js, e eu fiz uma escolha deliberada: ao inves de construir algo complexo com codigo bagunçado, escolhi construir algo simples com arquitetura de nivel profissional.
 
-- **Arquitetura em Camadas** - Separacao clara entre rotas, controladores, servicos e validacao
-- **Desenvolvimento Orientado a Testes** - Testes unitarios com Jest para garantir confiabilidade
-- **Validacao de Entrada** - Validacao robusta usando Zod para tratar casos extremos corretamente
-- **Tratamento de Erros** - Respostas de erro consistentes seguindo as melhores praticas de API
+A ideia e direta -- **e mais facil aprender conceitos dificeis quando o dominio e simples**. Uma calculadora de IMC nao tem quase nenhuma complexidade de negocio, o que significa que toda minha atencao foi direcionada ao que realmente importa a longo prazo: organizacao de codigo, testabilidade, padroes de projeto e separacao de responsabilidades.
 
-O objetivo nao foi apenas fazer funcionar, mas entender *por que* uma boa arquitetura importa - mesmo para projetos simples.
+O resultado e um projeto intencionalmente over-engineered para o seu tamanho, mas cada decisao arquitetural aqui mapeia diretamente para padroes usados em sistemas de producao em larga escala.
+
+---
+
+## Padroes de Projeto & Arquitetura
+
+### Arquitetura em Camadas
+
+O codigo esta organizado em quatro camadas distintas, cada uma com uma responsabilidade unica e bem definida. Este e o mesmo estilo arquitetural usado em aplicacoes corporativas -- a diferenca e a escala, nao a estrutura.
+
+```
+src/
+├── server.js              # Ponto de entrada -- configuracao do Express e bootstrap
+├── routes/                # Camada de rotas -- mapeia URLs para controllers
+│   └── bmiRoutes.js
+├── controllers/           # Camada de controllers -- lida com request/response HTTP
+│   └── bmiController.js
+├── services/              # Camada de servicos -- logica de negocio pura
+│   └── bmiService.js
+└── schemas/               # Camada de validacao -- validacao de entrada com Zod
+    └── bmiSchema.js
+```
+
+**Como uma requisicao flui pelo sistema:**
+
+```
+Requisicao do Cliente
+        |
+        v
+    [Routes]  ──>  Decide qual controller lida com esta URL
+        |
+        v
+ [Controller]  ──>  Valida entrada, chama o service, formata resposta HTTP
+        |
+        v
+   [Service]  ──>  Logica de negocio pura -- calcula IMC, retorna categoria
+        |
+        v
+   [Schema]  ──>  (Usado pelo controller) Valida que a entrada esta bem formada
+```
+
+Cada camada so conhece a camada diretamente abaixo dela. O service nao faz ideia de que esta sendo chamado a partir de um endpoint HTTP -- e apenas uma funcao que recebe numeros e retorna uma string. Isso o torna trivialmente testavel e reutilizavel.
+
+### Factory Pattern & Injecao de Dependencia
+
+O controller nao e exportado como uma funcao simples. Em vez disso, ele usa um **Factory Pattern** -- uma funcao que *cria* o controller e recebe suas dependencias como parametros:
+
+```js
+// A factory aceita uma funcao de servico como dependencia
+const createCalculateBmiController = (service) => {
+  return (req, res) => {
+    // usa 'service' internamente
+  };
+};
+```
+
+```js
+// No nivel da rota, o servico concreto e injetado
+bmiRouter.get("/calculate", createCalculateBmiController(calculateBmiService));
+```
+
+**Por que isso importa:**
+- O controller nao importa o service diretamente -- ele o recebe. Isso e **Injecao de Dependencia**.
+- Durante os testes, posso passar uma funcao mock ao inves do servico real, isolando o que esta sendo testado.
+- Este e o mesmo principio que frameworks como Spring (Java) e NestJS (TypeScript) utilizam em escala muito maior.
+
+### Separacao de Responsabilidades
+
+Cada arquivo tem um unico motivo para mudar:
+
+| Camada | Responsabilidade | Muda quando... |
+|--------|-----------------|-----------------|
+| **Schema** | Regras de validacao de entrada | Requisitos de validacao mudam |
+| **Service** | Logica de calculo do IMC | Regras de negocio mudam (ex: novas categorias) |
+| **Controller** | Orquestracao HTTP | Formato de resposta da API muda |
+| **Route** | Mapeamento de URLs | Caminhos dos endpoints mudam |
+
+Este e o **Principio da Responsabilidade Unica** aplicado no nivel de modulo.
+
+### Conventional Commits
+
+Todo o historico Git segue o padrao [Conventional Commits](https://www.conventionalcommits.org/), usando prefixos como `feat:`, `refactor:`, `test:` e `docs:` para tornar a evolucao do projeto legivel e rastreavel.
 
 ---
 
 ## Stack Tecnologica
 
-- **Runtime:** Node.js 18+
-- **Framework:** Express.js 5
-- **Validacao:** Zod 4
-- **Testes:** Jest 30
-- **Desenvolvimento:** Nodemon
+| Tecnologia | Versao | Funcao |
+|------------|--------|--------|
+| **Node.js** | 18+ | Runtime JavaScript |
+| **Express.js** | 5 | Framework HTTP |
+| **Zod** | 4 | Validacao de schemas |
+| **Jest** | 30 | Testes unitarios |
+| **Nodemon** | 3 | Auto-reload em desenvolvimento |
 
 ---
 
 ## Como Comecar
 
-### Pre-requisitos
-
-- Node.js 18 ou superior instalado
-
-### Instalacao
+**Pre-requisitos:** Node.js 18+
 
 ```bash
+# Instalar dependencias
 npm install
-```
 
-### Executando o Servidor
-
-```bash
+# Iniciar servidor de desenvolvimento (http://localhost:5001)
 npm run dev
-```
 
-O servidor iniciara em `http://localhost:5001`
-
-### Executando os Testes
-
-```bash
+# Executar testes
 npm test
+
+# Executar testes em modo watch
+npm run test:watch
+
+# Gerar relatorio de cobertura
+npm run test:coverage
 ```
 
 ---
@@ -64,11 +142,9 @@ npm test
 
 ### Calcular IMC
 
-Calcula a categoria de IMC com base no peso (kg) e altura (m).
-
 **Endpoint:** `GET /bmi/calculate`
 
-**Corpo da Requisicao (JSON):**
+**Corpo da Requisicao:**
 
 ```json
 {
@@ -76,6 +152,11 @@ Calcula a categoria de IMC com base no peso (kg) e altura (m).
   "height": 1.75
 }
 ```
+
+| Parametro | Tipo | Descricao | Restricoes |
+|-----------|------|-----------|------------|
+| `weight` | number | Peso em quilogramas | Positivo, max 2 casas decimais |
+| `height` | number | Altura em metros | Positivo, max 2 casas decimais |
 
 **Resposta de Sucesso (200):**
 
@@ -85,7 +166,7 @@ Calcula a categoria de IMC com base no peso (kg) e altura (m).
 }
 ```
 
-**Resposta de Erro (400):**
+**Erro de Validacao (400):**
 
 ```json
 {
@@ -102,91 +183,45 @@ Calcula a categoria de IMC com base no peso (kg) e altura (m).
 }
 ```
 
-### Parametros
+### Categorias de IMC (Classificacao OMS)
 
-| Parametro | Tipo   | Descricao           | Requisitos                       |
-|-----------|--------|---------------------|-----------------------------------|
-| weight    | number | Peso em quilogramas | Positivo, maximo 2 casas decimais |
-| height    | number | Altura em metros    | Positivo, maximo 2 casas decimais |
-
----
-
-## Categorias de IMC
-
-| Faixa de IMC    | Categoria         |
-|-----------------|-------------------|
-| Abaixo de 18.5  | Underweight       |
-| 18.5 - 24.9     | Normal weight     |
-| 25.0 - 29.9     | Overweight        |
-| 30.0 - 34.9     | Obesity Class I   |
-| 35.0 - 39.9     | Obesity Class II  |
-| 40.0 e acima    | Obesity Class III |
-
----
-
-## Arquitetura
-
-Este projeto segue um padrao de **arquitetura em camadas** comumente usado em aplicacoes Node.js. Cada camada tem uma responsabilidade unica e bem definida:
-
-```
-src/
-├── server.js           # Ponto de entrada, configuracao do Express
-├── routes/             # Definicoes de rotas - mapeia URLs para controladores
-├── controllers/       # Tratamento de requisicoes/respostas - a "cola"
-├── services/          # Logica de negocio - funcoes puras, faceis de testar
-└── schemas/           # Validacao de entrada - esquemas Zod
-```
-
-### Por Que Esta Arquitetura?
-
-1. **Testabilidade** - Cada camada pode ser testada independentemente. Servicos contem funcoes puras sem efeitos colaterais, ideais para testes unitarios.
-
-2. **Manutenibilidade** - Mudancas em uma camada nao se propagam por todo o codigo. Quer mudar a biblioteca de validacao? Apenas a camada de esquema precisa ser atualizada.
-
-3. **Legibilidade** - Novos desenvolvedores podem rapidamente entender onde procurar funcionalidade especifica.
-
-4. **Escalabilidade** - Este padrao escala bem. A medida que a aplicacao cresce, voce pode adicionar mais camadas (ex: repositorios, middleware) sem restructurar.
+| Faixa de IMC | Categoria |
+|--------------|-----------|
+| Abaixo de 18.5 | Underweight (Abaixo do peso) |
+| 18.5 -- 24.9 | Normal weight (Peso normal) |
+| 25.0 -- 29.9 | Overweight (Sobrepeso) |
+| 30.0 -- 34.9 | Obesity Class I (Obesidade Grau I) |
+| 35.0 -- 39.9 | Obesity Class II (Obesidade Grau II) |
+| 40.0 e acima | Obesity Class III (Obesidade Grau III) |
 
 ---
 
 ## Testes
 
-Este projeto inclui testes unitarios usando **Jest**. A camada de servico esta totalmente testada, cobrindo todas as categorias de IMC:
+Os testes ficam junto aos arquivos fonte e seguem o **padrao AAA** (Arrange, Act, Assert):
 
-- Underweight (Abaixo do peso)
-- Normal weight (Peso normal)
-- Overweight (Sobrepeso)
-- Obesity Class I, II e III (Obesidade Classe I, II e III)
-
-Execute os testes com:
+- **Testes do service** -- 6 casos de teste cobrindo todas as categorias de IMC com testes unitarios puros (sem necessidade de mocking, ja que o service e uma funcao pura).
+- **Testes do controller** -- 2 casos de teste usando dependencias mockadas para testar o comportamento HTTP de forma isolada.
 
 ```bash
-npm test           # Executa os testes uma vez
-npm run test:watch # Executa os testes em modo watch
-npm run test:coverage # Ver relatorio de cobertura
+npm test              # Executar uma vez
+npm run test:watch    # Modo watch
+npm run test:coverage # Relatorio de cobertura
 ```
 
 ---
 
-## Aprendizados
+## O Que Eu Aprendi Construindo Isso
 
-Atraves deste projeto, aprendi:
+Este projeto foi um exercicio pratico para entender que **arquitetura nao e sobre o tamanho do projeto -- e sobre os habitos que voce constroi**. Alguns aprendizados especificos:
 
-- Como estruturar uma aplicacao Node.js/Express
-- A importancia da validacao de entrada
-- Como escrever testes unitarios significativos
-- Principios de design de APIs RESTful
-- Melhores praticas de tratamento de erros
-- Trabalhando com bibliotecas externas (Express, Zod, Jest)
+- **Separacao de responsabilidades compensa imediatamente na testabilidade.** A camada de service foi trivial de testar porque e uma funcao pura sem acoplamento com o framework.
+- **Injecao de dependencia nao requer um framework.** Uma simples funcao factory alcanca o mesmo desacoplamento que containers de DI fornecem em ecossistemas maiores.
+- **Validacao na fronteira importa.** Usar Zod no nivel do controller significa que a camada de service pode confiar nas suas entradas, mantendo a logica de negocio limpa.
+- **Conventional commits transformam o historico do projeto em material de estudo.** Cada commit conta uma historia: comecando de um arquivo monolitico, depois extraindo camadas, adicionando testes e finalmente introduzindo DI.
 
 ---
 
 ## Licenca
 
 Licenca ISC
-
----
-
-## Leia em Ingles
-
-[Read this README in English](./README.md)
