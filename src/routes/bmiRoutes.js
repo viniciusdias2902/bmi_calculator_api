@@ -1,5 +1,6 @@
 const express = require("express");
-const { calculateBmiController } = require("../controllers/bmiController.js");
+const createCalculateBmiController = require("../controllers/bmiController.js");
+const calculateBmiService = require("../services/bmiService.js");
 const bmiRouter = express.Router();
-bmiRouter.get("/calculate", calculateBmiController);
+bmiRouter.get("/calculate", createCalculateBmiController(calculateBmiService));
 module.exports = { bmiRouter };
